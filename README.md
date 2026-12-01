@@ -411,13 +411,13 @@ edits.commit()
 
 ### GraphioClient
 
-#### `__init__(base_url=None, timeout=30)`
+#### `__init__(base_url=None, timeout=300)`
 
 클라이언트 초기화
 
 **Parameters:**
 - `base_url` (str, optional): API 서버의 base URL. None이면 환경 변수 `ONTOLOGY_SERVICE`를 확인하고, 없으면 기본값 `"http://ontology-svc:8080"`(클러스터 내부 서비스 이름) 사용. 요청은 `<base_url>/graphio/v1/...` 로 보냅니다
-- `timeout` (int, optional): 요청 타임아웃 시간(초), 기본값 30초
+- `timeout` (int 또는 (int, int), optional): 요청 타임아웃(초). 기본값 300 — 연결 5초, 읽기 300초. 정수 N 을 주면 (연결 5초, 읽기 N초), 튜플을 주면 (연결, 읽기) 그대로 씁니다
 
 **Example:**
 ```python
