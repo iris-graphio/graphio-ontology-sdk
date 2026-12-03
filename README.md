@@ -64,23 +64,23 @@ result = Employee.select("name").execute()
 
 ## 설치
 
-### pip로 설치 (TODO)
+### pip로 설치 (GitHub 저장소)
+
+PyPI에는 배포되지 않았습니다. GitHub 저장소에서 바로 설치합니다.
 
 ```bash
-pip install graphio-sdk
+# 최신 버전 (main)
+pip install "graphio-sdk @ git+https://github.com/iris-graphio/graphio-ontology-sdk.git@main"
+
+# 특정 브랜치·태그로 고정
+pip install "graphio-sdk @ git+https://github.com/iris-graphio/graphio-ontology-sdk.git@<브랜치 또는 태그>"
 ```
 
 ### 소스에서 설치
 
 ```bash
-# 최신 버전
 git clone https://github.com/iris-graphio/graphio-ontology-sdk.git
-# v0.1.0
-git clone https://github.com/iris-graphio/graphio-ontology-sdk.git@v0.1.0
-# v1.0.0
-git clone https://github.com/iris-graphio/graphio-ontology-sdk.git@v1.0.0
-
-cd graphio-sdk
+cd graphio-ontology-sdk
 pip install -e .
 ```
 
@@ -88,17 +88,20 @@ pip install -e .
 
 - Python 3.11+
 - requests >= 2.25.0
+- pydantic >= 2.0.0
 
 ## 빠른 시작
 
 ### 1. 환경 변수 설정 (선택적)
 
+설정하지 않으면 기본값 `http://ontology-svc:8080`(클러스터 내부 서비스 이름)을 씁니다. 아래 `localhost` 는 로컬 실행 시 예입니다.
+
 ```bash
 # Linux/Mac
-export GRAPHIO_BASE_URL=http://localhost:8080
+export ONTOLOGY_SERVICE=http://localhost:8080
 
 # Windows (PowerShell)
-$env:GRAPHIO_BASE_URL="http://localhost:8080"
+$env:ONTOLOGY_SERVICE="http://localhost:8080"
 ```
 
 ### 2. 기본 사용
@@ -150,10 +153,10 @@ edits.commit()
 
 ```bash
 # 임시 설정
-export GRAPHIO_BASE_URL=http://localhost:8080
+export ONTOLOGY_SERVICE=http://localhost:8080
 
 # 영구 설정 (~/.bashrc 또는 ~/.zshrc에 추가)
-echo 'export GRAPHIO_BASE_URL=http://localhost:8080' >> ~/.bashrc
+echo 'export ONTOLOGY_SERVICE=http://localhost:8080' >> ~/.bashrc
 source ~/.bashrc
 ```
 
@@ -161,17 +164,17 @@ source ~/.bashrc
 
 ```powershell
 # 임시 설정
-$env:GRAPHIO_BASE_URL="http://localhost:8080"
+$env:ONTOLOGY_SERVICE="http://localhost:8080"
 
 # 영구 설정
-[System.Environment]::SetEnvironmentVariable("GRAPHIO_BASE_URL", "http://localhost:8080", "User")
+[System.Environment]::SetEnvironmentVariable("ONTOLOGY_SERVICE", "http://localhost:8080", "User")
 ```
 
 #### Python 코드에서 설정
 
 ```python
 import os
-os.environ["GRAPHIO_BASE_URL"] = "http://localhost:8080"
+os.environ["ONTOLOGY_SERVICE"] = "http://localhost:8080"
 
 from graphio_sdk import GraphioClient
 client = GraphioClient()  # 자동으로 환경 변수 사용
@@ -181,7 +184,7 @@ client = GraphioClient()  # 자동으로 환경 변수 사용
 
 ```bash
 # .env 파일
-GRAPHIO_BASE_URL=http://localhost:8080
+ONTOLOGY_SERVICE=http://localhost:8080
 ```
 
 ```python
@@ -408,13 +411,13 @@ edits.commit()
 
 ### GraphioClient
 
-#### `__init__(base_url=None, timeout=30)`
+#### `__init__(base_url=None, timeout=300)`
 
 클라이언트 초기화
 
 **Parameters:**
-- `base_url` (str, optional): API 서버의 base URL. None이면 환경 변수 `GRAPHIO_BASE_URL`을 확인하고, 없으면 기본값 `"http://localhost:8080"` 사용
-- `timeout` (int, optional): 요청 타임아웃 시간(초), 기본값 30초
+- `base_url` (str, optional): API 서버의 base URL. None이면 환경 변수 `ONTOLOGY_SERVICE`를 확인하고, 없으면 기본값 `"http://ontology-svc:8080"`(클러스터 내부 서비스 이름) 사용. 요청은 `<base_url>/graphio/v1/...` 로 보냅니다
+- `timeout` (int 또는 (int, int), optional): 요청 타임아웃(초). 기본값 300 — 연결 5초, 읽기 300초. 정수 N 을 주면 (연결 5초, 읽기 N초), 튜플을 주면 (연결, 읽기) 그대로 씁니다
 
 **Example:**
 ```python
